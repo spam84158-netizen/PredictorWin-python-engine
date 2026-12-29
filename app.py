@@ -187,6 +187,8 @@ def analyze_crash(req: CrashRequest) -> dict:
 @app.post("/api/v1/analyze/mines", dependencies=[Depends(verify_token)])
 def analyze_mines(req: MinesRequest) -> dict:
     t0 = time.perf_counter()
+    if req.mineCount not in {1, 3, 5, 7}:
+        raise HTTPException(status_code=422, detail="Mines Classic supports 1, 3, 5 or 7 mines")
     safe_cells = 25 - req.mineCount
     if req.pickCount > safe_cells:
         raise HTTPException(status_code=422, detail="pickCount exceeds the number of cells without mines")
