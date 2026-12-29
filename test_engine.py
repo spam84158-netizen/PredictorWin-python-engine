@@ -43,12 +43,6 @@ def test_verify_round_spribe_and_hmac():
     assert len(r2["hashHex"]) == 64
 
 
-if __name__ == "__main__":
-    test_crash_analysis_and_backtest()
-    test_verify_round_spribe_and_hmac()
-    print("PYTHON ENGINE TESTS PASSED")
-
-
 def test_advanced_and_hash_chain():
     import hashlib
     import random
@@ -78,3 +72,10 @@ def test_mines_exact_probability_without_cell_prediction():
     assert result["safeProbability"] == expected
     assert result["predictsCells"] is False
     assert result["model"] == "uniform_without_replacement"
+
+if __name__ == "__main__":
+    test_crash_analysis_and_backtest()
+    test_verify_round_spribe_and_hmac()
+    test_advanced_and_hash_chain()
+    test_mines_exact_probability_without_cell_prediction()
+    print("PYTHON ENGINE TESTS PASSED")
