@@ -40,6 +40,11 @@ class CrashRequest(BaseModel):
     rounds: list[RoundIn] = Field(default_factory=list, max_length=5000)
 
 
+class MinesRequest(BaseModel):
+    mineCount: int = Field(ge=1, le=24)
+    pickCount: int = Field(ge=0, le=25)
+
+
 class VerifyRequest(BaseModel):
     scheme: Literal["spribe-aviator", "aviator-studio", "hmac-sha256-crash"]
     serverSeed: str
@@ -176,6 +181,25 @@ def analyze_crash(req: CrashRequest) -> dict:
         "chiSquaredUniformity": chi_squared_deciles(values, req.rtp),
         "backtest": walk_forward_backtest(values, req.target, req.rtp),
         "processingMs": round(elapsed_ms, 3),
+    }
+
+
+@app.post("/api/v1/analyze/mines", dependencies=[Depends(verify_token)])
+def analyze_mines(req: MinesRequest) -> dict:
+    t0 = time.perf_counter()
+    safe_cells = 25 - req.mineCount
+    if req.pickCount > safe_cells:
+        raise HTTPException(status_code=422, detail="pickCount exceeds the number of cells without mines")
+    probability = math.comb(safe_cells, req.pickCount) / math.comb(25, req.pickCount)
+    return {
+        "boardSize": 25,
+        "mineCount": req.mineCount,
+        "pickCount": req.pickCount,
+        "safeProbability": probability,
+        "probabilityPercent": probability * 100.0,
+        "model": "uniform_without_replacement",
+        "predictsCells": False,
+        "processingMs": (time.perf_counter() - t0) * 1000.0,
     }
 
 
