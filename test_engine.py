@@ -73,9 +73,20 @@ def test_mines_exact_probability_without_cell_prediction():
     assert result["predictsCells"] is False
     assert result["model"] == "uniform_without_replacement"
 
+def test_mines_rejects_unsupported_mine_count():
+    from fastapi import HTTPException
+
+    try:
+        analyze_mines(MinesRequest(mineCount=20, pickCount=1))
+    except HTTPException as exc:
+        assert exc.status_code == 422
+    else:
+        raise AssertionError("Mines Classic must reject unsupported mine counts")
+
 if __name__ == "__main__":
     test_crash_analysis_and_backtest()
     test_verify_round_spribe_and_hmac()
     test_advanced_and_hash_chain()
     test_mines_exact_probability_without_cell_prediction()
+    test_mines_rejects_unsupported_mine_count()
     print("PYTHON ENGINE TESTS PASSED")
