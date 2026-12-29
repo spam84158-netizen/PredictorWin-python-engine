@@ -23,6 +23,7 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 
 - `GET /health`
 - `POST /api/v1/analyze/crash`
+- `POST /api/v1/analyze/mines` (probabilité exacte, aucune prédiction de case)
 - `POST /api/v1/verify/round`
 
 ## Déploiement gratuit possible
