@@ -1,4 +1,4 @@
-from app import CrashRequest, RoundIn, VerifyRequest, analyze_crash, verify_round
+from app import CrashRequest, MinesRequest, RoundIn, VerifyRequest, analyze_crash, analyze_mines, verify_round
 
 
 def test_crash_analysis_and_backtest():
@@ -68,3 +68,13 @@ def test_advanced_and_hash_chain():
     assert verify_hash_chain(HashChainRequest(hashesNewestFirst=chain))["valid"] is True
     chain[2] = "0" * 64
     assert verify_hash_chain(HashChainRequest(hashesNewestFirst=chain))["valid"] is False
+
+
+def test_mines_exact_probability_without_cell_prediction():
+    import math
+
+    result = analyze_mines(MinesRequest(mineCount=3, pickCount=2))
+    expected = math.comb(22, 2) / math.comb(25, 2)
+    assert result["safeProbability"] == expected
+    assert result["predictsCells"] is False
+    assert result["model"] == "uniform_without_replacement"
